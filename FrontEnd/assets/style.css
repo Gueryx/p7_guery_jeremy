@@ -219,7 +219,7 @@ footer nav ul {
 }
 
 
-/* Liens du header */
+/****************************************** Liens du header */
 header a {
 	text-decoration: none;
 	color: inherit;
@@ -283,8 +283,7 @@ header a {
 	font-size: 14px;
 }
 
-
-
+/* Message côté client */
 .error-message {
 	color: #B1663C;
 	font-size: 14px;
@@ -294,5 +293,58 @@ header a {
 }
 
 
-/*************************************  *************************************/
+/******************************** Bandeau supérieur mode édition */
+.edit-banner {
+	background-color: #000000;
+	color: #FFFFFF;
+	height: 59px;
+	width: 100%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 10px;
+	font-size: 16px;
+}
+
+.edit-banner img {
+	height: 16px;
+	
+}
+
+.edit-projects-btn img {
+	width: 16px;
+	height: 16px;
+}
+
+/* Alignement titre "Mes Projets" + bouton "modifier" */
+.portfolio-title-wrapper {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 20px;
+	margin-bottom: 1em;
+}
+
+.portfolio-title-wrapper h2 {
+	margin-bottom: 0;
+}
+
+.edit-projects-btn {
+	margin-top: -25px;
+	background: none;
+	border: none;
+	font-family: 'Work Sans', sans-serif;
+	font-size: 14px;
+	color: #000000;
+	cursor: pointer;
+	display: inline-flex; /* alignement sur la même ligne horizontale  */
+	align-items: center;
+	gap: 8px;
+}
+
+.edit-projects-btn:hover {
+	transform: translateY(-1px) scale(1.05);
+}
+
+/************************************* Fin *************************************/
 

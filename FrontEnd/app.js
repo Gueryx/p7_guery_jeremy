@@ -214,9 +214,143 @@ function setupFilterEvents() {
 
 
 // ================================================================================================
-// 5. INITIALISATION AU CHARGEMENT
+// 5. TOKKEN D'AUTHENTIFICATION
 // ================================================================================================
-// Appelle les fonctions pour récupérer les travaux et les catégories dès que le script est chargé
 
-getWorks();
-getCategories();
+// Déclare la fonction qui vérifie si un administrateur est connecté et active le mode édition
+function setupAdminMode() {
+
+  // Récupère le jeton d'authentification enregistré lors de la connexion (ou null s'il est absent)
+  const token = sessionStorage.getItem("token");
+
+  // Sélectionne le lien "login" dans la barre de navigation
+  const authLink = document.querySelector("#auth-link");
+
+  // Sélectionne la section principale du portfolio ("Mes Projets")
+  const portfolioSection = document.querySelector("#portfolio");
+
+  // Sélectionne le conteneur des boutons de filtres par catégorie
+  const filtersContainer = document.querySelector(".filters");
+
+  // Chemins des l'icônes
+  const EDIT_ICON_SRC = "./assets/icons/vector.png";
+  const EDIT_ICON_BLACK_SRC ="./assets/icons/vectorNoir.png";
+
+  // Si aucun token n'est présent, l'utilisateur est un visiteur : on quitte la fonction immédiatement
+  if (!token) {
+    return;
+  }
+
+  // Si le conteneur des filtres existe, on le masque car les filtres ne s'affichent pas en mode édition
+  if (filtersContainer) {
+    filtersContainer.style.display = "none";
+  }
+
+  // Si le lien d'authentification existe dans le menu, on le passe en mode déconnexion
+  if (authLink) {
+    // Remplace le texte "login" par "logout"
+    authLink.textContent = "logout";
+    // Neutralise le lien vers login.html pour éviter d'y renvoyer au clic
+    authLink.href = "#";
+    
+    // Écoute le clic sur "logout" pour déconnecter l'utilisateur
+    authLink.addEventListener("click", (event) => {
+      // Empêche le comportement par défaut du lien "#" (saut en haut de page)
+      event.preventDefault();
+      // Supprime le token de sessionStorage afin de mettre fin à la session authentifiée
+      sessionStorage.removeItem("token");
+      // Recharge la page pour revenir à l'affichage visiteur standard
+      window.location.reload();
+    });
+  }
+  
+  // Crée l'élément <div> qui servira de bandeau supérieur noir
+  const topBanner = document.createElement("div");
+  // Ajoute la classe CSS ".edit-banner" pour styliser le bandeau en noir centré
+  topBanner.classList.add("edit-banner");
+
+  // Crée l'élément <img> pour l'icône du bandeau
+  const bannerIcon = document.createElement("img");
+  // Définit la source de l'image avec l'icône prévue pour le bandeau
+  bannerIcon.src = EDIT_ICON_SRC;
+  // Renseigne le texte alternatif de l'image
+  bannerIcon.alt = "icon édition";
+  // Ajoute une classe dédiée pour cibler l'icône du bandeau en CSS
+  bannerIcon.classList.add("edit-banner-icon");
+
+  // Crée un <span> pour contenir le libellé du bandeau
+  const bannerText = document.createElement("span");
+  // Définit le texte "Mode édition"
+  bannerText.textContent = "Mode édition";
+
+  // Insère l'icône puis le texte à l'intérieur du bandeau
+  topBanner.append(bannerIcon, bannerText);
+  // Place le bandeau tout en haut du <body>, avant le reste de la page
+  document.body.prepend(topBanner); 
+
+  // Cherche le titre <h2> ("Mes Projets") à l'intérieur de #portfolio (?. évite une erreur si #portfolio est absent)
+  const portfolioTitle = portfolioSection?.querySelector("h2");
+
+  // Vérifie que le titre existe et que le bouton "modifier" n'a pas déjà été ajouté
+  if (portfolioTitle && !document.querySelector(".edit-projects-btn")) {
+
+    // Crée un conteneur <div> pour aligner côte à côte le titre <h2> et le bouton "modifier"
+    const titleWrapper = document.createElement("div");
+    // Ajoute une classe pour gérer la mise en page (flex) en CSS
+    titleWrapper.classList.add("portfolio-title-wrapper");
+
+    // Crée le bouton interactif "modifier"
+    const editBtn = document.createElement("button");
+    // Précise type="button" 
+    editBtn.type = "button";
+    // Ajoute la classe CSS
+    editBtn.classList.add("edit-projects-btn");
+
+    // Crée l'icône noire du bouton "modifier"
+    const btnIcon = document.createElement("img");
+    // Assigne l'icône noire adaptée au fond blanc de la page
+    btnIcon.src = EDIT_ICON_BLACK_SRC;
+    // Renseigne le texte alternatif de l'image
+    btnIcon.alt = "icon édition";
+    // Ajoute une classe pour dimensionner l'icône du bouton en CSS
+    btnIcon.classList.add("edit-btn-icon");
+
+    // Crée un <span> pour le texte du bouton
+    const btnText = document.createElement("span");
+    // Définit le libellé "modifier"
+    btnText.textContent = "modifier";
+
+    // Ajoute l'icône et le texte à l'intérieur du bouton
+    editBtn.append(btnIcon, btnText);
+
+    // Remplace le <h2> d'origine par le nouveau conteneur titleWrapper dans le DOM
+    portfolioTitle.replaceWith(titleWrapper);
+    // Réinsère le titre <h2> suivi du bouton "modifier" à l'intérieur de titleWrapper
+    titleWrapper.append(portfolioTitle, editBtn);
+  }
+}
+
+
+
+
+
+// ================================================================================================
+// 6. INITIALISATION AU CHARGEMENT
+// ================================================================================================
+
+// Déclare une fonction asynchrone principale pour orchestrer le démarrage de la page dans le bon ordre
+async function init() {
+  // Attend que les travaux soient récupérés et affichés depuis l'API avant de continuer
+  await getWorks();
+
+  // Attend que les catégories soient récupérées et que les boutons de filtre soient créés dans le DOM
+  await getCategories();
+
+  // Active le mode édition si un token est présent (les filtres existent déjà dans le DOM et peuvent être masqués proprement)
+  setupAdminMode();
+}
+
+// Exécute la fonction d'initialisation au chargement du script
+init();
+
+
