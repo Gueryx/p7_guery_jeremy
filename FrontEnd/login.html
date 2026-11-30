@@ -10,6 +10,9 @@
 	<link rel="stylesheet" href="./assets/style.css">
 </head>
 <body>
+
+    <script src="./login.js" defer></script>
+
 <header>
 	<a href="./index.html"><h1>Sophie Bluel <span>Architecte d'intérieur</span></h1></a>
 	<nav>
@@ -26,12 +29,15 @@
 	<section id="login">
 		<h2>Log In</h2>
 
-		<form action="#" method="post">
+		<form id="login-form" action="#" method="post">
 			<label for="email">E-mail</label>
 			<input type="email" name="email" id="email" required>
 
 			<label for="password">Mot de passe</label>
 			<input type="password" name="password" id="password" required>
+
+            <!-- Message d'erreur pour l'authentification -->
+            <p class="error-message" aria-live="polite"></p>
 
 			<button type="submit" class="login-btn">Se connecter</button>
 		</form>

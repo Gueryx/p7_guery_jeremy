@@ -98,114 +98,6 @@ nav li {
 li:hover {
 	color: #B1663C;
 }
-
-/************************************* CSS Ajouté  *************************************/
-
-/* Conteneur des boutons de filtre au-dessus de la galerie */
-.filters {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  margin-bottom: 40px;
-  flex-wrap: wrap;
-}
-
-/* Style par défaut des boutons de filtre (pilules vertes) */
-.filter-btn {
-  font-family: "Syne";
-  font-weight: 700;
-  font-size: 16px;
-  color: #1D6154;
-  background-color: transparent;
-  border: 1px solid #1D6154;
-  border-radius: 60px;
-  padding: 8px 20px;
-  cursor: pointer;
-}
-
-/* Bouton actif (comme "Tous" sur la maquette) */
-.filter-btn.active {
-  color: white;
-  background-color: #1D6154;
-}
-
-
-
-/* Liens du header */
-header a {
-	text-decoration: none;
-	color: inherit;
-}
-
-.active-login {
-	font-weight: 700;
-}
-
-/* Section Login centrée */
-#login {
-	width: 380px;
-	max-width: 90%;
-	margin: 100px auto;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-}
-
-#login h2 {
-	margin-bottom: 35px;
-	text-align: center;
-}
-
-#login form {
-	width: 100%;
-	display: flex;
-	flex-direction: column;
-}
-
-#login label {
-	margin-bottom: 8px;
-	font-weight: 500;
-	color: #3D3D3D;
-}
-
-#login input {
-	height: 50px;
-	margin-bottom: 30px;
-	padding: 0 15px;
-	font-family: 'Work Sans', sans-serif;
-	font-size: 16px;
-	border: none;
-	background-color: #FFFFFF;
-	box-shadow: 0px 4px 14px rgba(0, 0, 0, 0.09);
-}
-
-.login-btn {
-	font-family: 'Syne', sans-serif;
-	font-weight: 700;
-	font-size: 14px;
-	color: #FFFFFF;
-	background-color: #1D6154;
-	width: 180px;
-	height: 36px;
-	margin: 10px auto 28px auto;
-	border: none;
-	border-radius: 60px;
-	cursor: pointer;
-}
-
-.forgot-password {
-	color: #3D3D3D;
-	text-decoration: underline;
-	font-size: 14px;
-}
-
-
-
-
-/*************************************  *************************************/
-
-
-
 #introduction {
 	display: flex;
 	align-items: center;
@@ -293,4 +185,114 @@ footer nav ul {
 	justify-content: flex-end;
 	margin: 2em
 }
+
+
+
+/************************************* CSS Ajouté  *************************************/
+
+/* Conteneur des boutons de filtre au-dessus de la galerie */
+.filters {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 40px;
+  flex-wrap: wrap;
+}
+
+/* Style par défaut des boutons de filtre (pilules vertes) */
+.filter-btn {
+  font-family: "Syne";
+  font-weight: 700;
+  font-size: 16px;
+  color: #1D6154;
+  background-color: transparent;
+  border: 1px solid #1D6154;
+  border-radius: 60px;
+  padding: 8px 20px;
+  cursor: pointer;
+}
+
+/* Bouton actif (comme "Tous" sur la maquette) */
+.filter-btn.active {
+  color: white;
+  background-color: #1D6154;
+}
+
+
+/* Liens du header */
+header a {
+	text-decoration: none;
+	color: inherit;
+}
+
+/* Section Login centrée */
+#login {
+	width: 380px;
+	max-width: 90%;
+	margin: 100px auto;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+#login h2 {
+	margin-bottom: 35px;
+	text-align: center;
+}
+
+#login form {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+}
+
+#login label {
+	margin-bottom: 8px;
+	font-weight: 500;
+	color: #3D3D3D;
+}
+
+#login input {
+	height: 50px;
+	margin-bottom: 30px;
+	padding: 0 15px;
+	font-family: 'Work Sans', sans-serif;
+	font-size: 16px;
+	border: none;
+	background-color: #FFFFFF;
+	box-shadow: 0px 4px 14px rgba(0, 0, 0, 0.09);
+}
+
+.login-btn {
+	font-family: 'Syne', sans-serif;
+	font-weight: 700;
+	font-size: 14px;
+	color: #FFFFFF;
+	background-color: #1D6154;
+	width: 180px;
+	height: 36px;
+	margin: 10px auto 28px auto;
+	border: none;
+	border-radius: 60px;
+	cursor: pointer;
+}
+
+.forgot-password {
+	color: #3D3D3D;
+	text-decoration: underline;
+	font-size: 14px;
+}
+
+
+
+.error-message {
+	color: #B1663C;
+	font-size: 14px;
+	margin-top: -12px;
+	margin-bottom: 12px;
+	text-align: center;
+}
+
+
+/*************************************  *************************************/
 
