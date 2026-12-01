@@ -346,5 +346,230 @@ header a {
 	transform: translateY(-1px) scale(1.05);
 }
 
+/* ==========================================================================
+   FENÊTRE MODALE (GALERIE & AJOUT PHOTO)
+   ========================================================================== */
+
+/* Fond semi-transparent couvrant tout l'écran ; masqué tant que .is-open n'est pas ajoutée */
+.modal {
+	position: fixed;
+	inset: 0; /* équivalent à top: 0; right: 0; bottom: 0; left: 0 */
+	background-color: rgba(0, 0, 0, 0.3);
+	display: none;
+	justify-content: center;
+	align-items: center;
+	z-index: 1000;
+	padding: 20px;
+}
+
+/* Affiche la modale en flex centré lorsqu'elle possède la classe .is-open */
+.modal.is-open {
+	display: flex;
+}
+
+/* Carte blanche centrale de la modale */
+.modal-wrapper {
+	position: relative;
+	background-color: #FFFFFF;
+	border-radius: 10px;
+	width: 100%;
+	max-width: 630px;
+	max-height: 90vh;
+	overflow-y: auto; /* permet de défiler si l'écran est petit */
+	padding: 30px 90px 45px;
+	box-sizing: border-box;
+}
+
+/* Ligne du haut contenant la flèche retour et la croix de fermeture */
+.modal-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	min-height: 24px;
+	margin-bottom: 10px;
+}
+
+/* Style commun des boutons flèche retour et croix de fermeture */
+.modal-back-btn,
+.modal-close-btn {
+	background: none;
+	border: none;
+	font-size: 22px;
+	color: #000000;
+	cursor: pointer;
+	padding: 0;
+	line-height: 1;
+}
+
+/* Empêche l'attribut HTML [hidden] d'être écrasé par d'autres règles */
+.modal-back-btn[hidden],
+.modal-view[hidden] {
+	display: none;
+}
+
+/* Quand la flèche retour est masquée, pousse la croix tout à droite */
+.modal-back-btn[hidden] + .modal-close-btn {
+	margin-left: auto;
+}
+
+/* Titre principal de la modale */
+.modal-title {
+	font-family: 'Work Sans', sans-serif;
+	font-size: 26px;
+	font-weight: 400;
+	color: #000000;
+	text-align: center;
+	margin-bottom: 36px;
+}
+
+/* Grille à 5 colonnes pour les miniatures dans la vue Galerie photo */
+.modal-gallery-grid {
+	display: grid;
+	grid-template-columns: repeat(5, 1fr);
+	column-gap: 9px;
+	row-gap: 25px;
+}
+
+/* Conteneur d'une miniature */
+.modal-gallery-item {
+	position: relative; /* sert de repère pour positionner l'icône corbeille en haut à droite */
+	aspect-ratio: 3 / 4; /* ratio largeur/hauteur pour que la miniature soit toujours recadrée en 3:4 */
+}
+
+/* Image de la miniature recadrée proprement */
+.modal-gallery-item img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+/* Petit bouton corbeille noir en haut à droite de chaque miniature */
+.modal-delete-btn {
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	width: 20px;
+	height: 20px;
+	border: none;
+	border-radius: 2px;
+	background-color: #000000;
+	color: #FFFFFF;
+	font-size: 10px;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.modal-delete-icon {
+	width: 11px;
+	height: 11px;
+	display: block;
+}
+
+/* Ligne horizontale grise au-dessus du bouton d'action */
+.modal-divider {
+	border: none;
+	border-top: 1px solid #B3B3B3;
+	margin: 40px 0 32px;
+}
+
+/* Boutons d'action centrés ("Ajouter une photo" et "Valider") */
+.modal-gallery-view .btn-primary,
+.btn-submit-photo {
+	display: block;
+	margin: 0 auto;
+	min-width: 237px;
+	height: 36px;
+	border: none;
+	border-radius: 60px;
+	font-family: 'Syne', sans-serif;
+	font-weight: 700;
+	font-size: 14px;
+	color: #FFFFFF;
+	cursor: pointer;
+}
+
+/* Bouton vert "Ajouter une photo" */
+.modal-gallery-view .btn-primary {
+	background-color: #1D6154;
+}
+
+/* Bouton "Valider" gris lorsqu'il est désactivé */
+.btn-submit-photo {
+	background-color: #A7A7A7;
+}
+
+/* Bouton "Valider" vert lorsqu'il est actif */
+.btn-submit-photo:not(:disabled) {
+	background-color: #1D6154;
+}
+
+/* Encadré bleu clair d'ajout d'image */
+.upload-box {
+	background-color: #E8F1F6;
+	border-radius: 3px;
+	padding: 22px 20px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 30px;
+}
+
+/* Grande icône d'image en haut de la zone d'upload */
+.upload-placeholder-icon {
+	font-size: 56px;
+	color: #CBD6DC;
+}
+
+/* Bouton pillule "+ Ajouter photo" */
+.upload-label {
+	background-color: #CBD6DC;
+	color: #306685;
+	font-family: 'Work Sans', sans-serif;
+	font-weight: 500;
+	font-size: 14px;
+	padding: 10px 28px;
+	border-radius: 50px;
+	cursor: pointer;
+}
+
+/* Texte sous le bouton "+ Ajouter photo" */
+.upload-hint {
+	font-size: 10px;
+	color: #444444;
+	margin: 0;
+}
+
+/* Groupe champ + label du formulaire d'ajout */
+.modal-add-form .form-group {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin-bottom: 20px;
+}
+
+.modal-add-form label {
+	font-family: 'Work Sans', sans-serif;
+	font-weight: 500;
+	font-size: 14px;
+	color: #3D3D3D;
+}
+
+/* Champs Titre et Catégorie */
+.modal-add-form input[type="text"],
+.modal-add-form select {
+	height: 51px;
+	border: none;
+	background-color: #FFFFFF;
+	box-shadow: 0px 4px 14px rgba(0, 0, 0, 0.09);
+	padding: 0 16px;
+	font-family: 'Work Sans', sans-serif;
+	font-size: 14px;
+	color: #3D3D3D;
+}
+
 /************************************* Fin *************************************/
 

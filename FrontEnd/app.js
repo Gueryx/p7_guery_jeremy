@@ -1,12 +1,12 @@
 
 // =============================================================================================
-// 1. CONSTANTES
+// 1. CONSTANTES / VARIABLES GLOBALES
 // =============================================================================================
 
-// Adresse de l'API qui renvoie la liste des travaux
+// Adresse de l'API qui renvoie la liste des TRAVAUX 
 const API_WORKS_URL = "http://localhost:5678/api/works";
 
-// Adresse de l'API qui renvoie la liste des catégories de travaux
+// Adresse de l'API qui renvoie la liste des CATEGORIES de travaux
 const API_CATEGORIES_URL = "http://localhost:5678/api/categories";
 
 // Garde en mémoire la liste complète des travaux récupérés au chargement
@@ -167,7 +167,7 @@ function displayFilters(categories) {
 
 
 // =================================================================================================
-// 4. FILTRAGE AU CLIC
+// 4. FILTRAGE AU CLIC DES FILTRES
 // =================================================================================================
 
 // Fonction qui ajoute les événements "click" sur les boutons de filtre
@@ -214,7 +214,7 @@ function setupFilterEvents() {
 
 
 // ================================================================================================
-// 5. TOKKEN D'AUTHENTIFICATION
+// 5. TOKEN D'AUTHENTIFICATION
 // ================================================================================================
 
 // Déclare la fonction qui vérifie si un administrateur est connecté et active le mode édition
@@ -330,12 +330,143 @@ function setupAdminMode() {
   }
 }
 
+// ================================================================================================
+// 6. MODALE D'ADMINISTRATION (OUVERTURE, FERMETURE ET NAVIGATION ENTRE LES VUES)
+// ================================================================================================
 
+// Sélectionne les éléments de la MODALE présents une seule fois dans le HTML
+const modal = document.querySelector("#modal-admin");
+const modalTitle = document.querySelector("#modal-title");
+const modalBackBtn = document.querySelector(".modal-back-btn");
+const modalCloseBtn = document.querySelector(".modal-close-btn");
+const modalAddPhotoBtn = document.querySelector(".modal-add-photo-btn");
+const modalGalleryView = document.querySelector(".modal-gallery-view");
+const modalAddView = document.querySelector(".modal-add-view");
+const modalGalleryGrid = document.querySelector(".modal-gallery-grid");
+const DELETE_ICON_SRC = "./assets/icons/recycle.png";
+
+// --- Affiche la VUE "Galerie photo" et masque la vue "Ajout photo"
+function showGalleryView() {
+  // Met à jour le titre de la modale
+  modalTitle.textContent = "Galerie photo";
+
+  // Cache la flèche retour car on est déjà sur la vue galerie
+  modalBackBtn.hidden = true;
+
+  // Affiche la vue galerie et cache la vue formulaire
+  modalGalleryView.hidden = false;
+  modalAddView.hidden = true;
+
+  // Recharge la grille des miniatures à partir des travaux en mémoire
+  renderModalGallery(allWorks);
+}
+
+// --- Affiche la VUE "Ajout photo" et masque la vue "Galerie photo"
+function showAddPhotoView() {
+  // Met à jour le titre de la modale
+  modalTitle.textContent = "Ajout photo";
+
+  // Affiche la flèche retour pour pouvoir revenir à la galerie
+  modalBackBtn.hidden = false;
+
+  // Cache la vue galerie et affiche la vue formulaire
+  modalGalleryView.hidden = true;
+  modalAddView.hidden = false;
+}
+
+// --- Ouvre la modale directement sur la vue "Galerie photo"
+function openModal() {
+  // Vérifie que l'élément modal existe avant de continuer <aside id="modal-admin">
+  if (!modal) return;
+
+  // Réinitialise toujours à l'ouverture
+  showGalleryView();
+
+  // Ajoute la classe d'affichage et met à jour l'attribut d'accessibilité
+  modal.classList.add("is-open");
+  modal.setAttribute("aria-hidden", "false"); // Indique aux lecteurs d'écran que la modale est visible
+}
+
+// --- Ferme la modale
+function closeModal() {
+  // Vérifie que l'élément modal existe avant de continuer
+  if (!modal) return;
+
+  // Retire la classe d'affichage et masque la modale aux lecteurs d'écran
+  modal.classList.remove("is-open");
+  modal.setAttribute("aria-hidden", "true");
+}
+
+// --- Branche tous les événements d'ouverture, de fermeture et de navigation de la modale
+function setupModalEvents() {
+  // Vérifie que l'élément modal existe avant de continuer
+  if (!modal) return;
+
+  // Récupère le bouton "modifier" créé dynamiquement par setupAdminMode()
+  const editBtn = document.querySelector(".edit-projects-btn");
+  if (editBtn) {
+    editBtn.addEventListener("click", openModal); // Ouvre la modale au clic sur le bouton "modifier"
+  }
+
+  // Ferme la modale au clic sur la croix 
+  modalCloseBtn?.addEventListener("click", closeModal); // Le ? permet d'éviter une erreur si le bouton n'existe pas dans le DOM
+
+  // Ferme la modale si l'utilisateur clique sur l'arrière-plan sombre
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) { 
+      // L'utilisateur a cliqué sur l'arrière-plan sombre, on ferme la modale
+      closeModal();
+    }
+  });
+
+  // Passe de la vue "Galerie photo" à la vue "Ajout photo"
+  // Si le bouton "Ajouter photo" est présent, on branche l'événement pour afficher la vue formulaire
+  modalAddPhotoBtn?.addEventListener("click", showAddPhotoView);
+
+  // Revient de la vue "Ajout photo" à la vue "Galerie photo"
+  // Si la flèche retour est présente, on branche l'événement pour revenir à la galerie
+  modalBackBtn?.addEventListener("click", showGalleryView);
+}
+
+// --- Génère les miniatures des travaux dans la grille de la modale
+function renderModalGallery(works) {
+  // Vérifie que l'élément existe avant de continuer
+  if (!modalGalleryGrid) return;
+
+  // Vide la grille avant de la remplir pour éviter tout doublon
+  modalGalleryGrid.innerHTML = "";
+
+  // Crée une carte miniature pour chaque projet
+  works.forEach((work) => {
+    const item = document.createElement("div");
+    item.classList.add("modal-gallery-item");
+    item.dataset.id = work.id;
+
+    const img = document.createElement("img");
+    img.src = work.imageUrl;
+    img.alt = work.title;
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
+    deleteBtn.classList.add("modal-delete-btn");
+    // Ajoute un label accessible pour les lecteurs d'écran afin de décrire l'action du bouton
+    deleteBtn.setAttribute("aria-label", `Supprimer ${work.title}`);
+
+    const deleteIcon = document.createElement("img");
+    deleteIcon.src = DELETE_ICON_SRC;
+    deleteIcon.alt = "";
+    deleteIcon.classList.add("modal-delete-icon");
+
+    deleteBtn.appendChild(deleteIcon);
+    item.append(img, deleteBtn); // Plusieurs éléments d'un coup avec append()
+    modalGalleryGrid.appendChild(item);
+  });
+}
 
 
 
 // ================================================================================================
-// 6. INITIALISATION AU CHARGEMENT
+// 7. INITIALISATION AU CHARGEMENT
 // ================================================================================================
 
 // Déclare une fonction asynchrone principale pour orchestrer le démarrage de la page dans le bon ordre
@@ -348,6 +479,9 @@ async function init() {
 
   // Active le mode édition si un token est présent (les filtres existent déjà dans le DOM et peuvent être masqués proprement)
   setupAdminMode();
+
+  // Branche les événements de la modale d'administration (ouverture, fermeture et navigation entre les vues)
+  setupModalEvents();
 }
 
 // Exécute la fonction d'initialisation au chargement du script
