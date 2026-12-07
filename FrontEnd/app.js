@@ -93,6 +93,7 @@ function displayWorks(worksToDisplay) {
 
     // Crée un élément <figure> pour chaque travail
     const figure = document.createElement("figure");
+    figure.dataset.id = work.id; // Indispensable pour cibler et supprimer la carte sans recharger la page
 
     // Crée un élément <img ... > pour l'image du travail
     const img = document.createElement("img");
@@ -188,7 +189,7 @@ function setupFilterEvents() {
       button.classList.add("active");
 
       // Récupère l'ID de catégorie associé au bouton cliqué
-      const selectedCategoryId = button.dataset.categoryId;
+      const selectedCategoryId = button.dataset.categoryId; // "all", "1", "2", etc.
 
       // Si le bouton "Tous" est cliqué, on réaffiche tous les travaux
       if (selectedCategoryId === "all") {
@@ -243,7 +244,7 @@ function setupAdminMode() {
 
   // Si le conteneur des filtres existe, on le masque car les filtres ne s'affichent pas en mode édition
   if (filtersContainer) {
-    filtersContainer.style.display = "none";
+    filtersContainer.style.display = "none"; // Masque les filtres pour les administrateurs
   }
 
   // Si le lien d'authentification existe dans le menu, on le passe en mode déconnexion
@@ -264,6 +265,8 @@ function setupAdminMode() {
     });
   }
   
+  // --- Création dans le DOM
+
   // Crée l'élément <div> qui servira de bandeau supérieur noir
   const topBanner = document.createElement("div");
   // Ajoute la classe CSS ".edit-banner" pour styliser le bandeau en noir centré
@@ -285,13 +288,14 @@ function setupAdminMode() {
 
   // Insère l'icône puis le texte à l'intérieur du bandeau
   topBanner.append(bannerIcon, bannerText);
-  // Place le bandeau tout en haut du <body>, avant le reste de la page
+  // Place le bandeau tout en haut du <body>, avant le reste de la page avec prepend() pour que ce soit visible immédiatement
   document.body.prepend(topBanner); 
 
   // Cherche le titre <h2> ("Mes Projets") à l'intérieur de #portfolio (?. évite une erreur si #portfolio est absent)
+  // Le point d'interrogation (?.) est l'opérateur de chaînage optionnel : il permet d'éviter une erreur si portfolioSection est null ou undefined
   const portfolioTitle = portfolioSection?.querySelector("h2");
 
-  // Vérifie que le titre existe et que le bouton "modifier" n'a pas déjà été ajouté
+  // Vérifie que le titre existe ET que le bouton "modifier" n'a pas déjà été ajouté
   if (portfolioTitle && !document.querySelector(".edit-projects-btn")) {
 
     // Crée un conteneur <div> pour aligner côte à côte le titre <h2> et le bouton "modifier"
@@ -404,6 +408,8 @@ function setupModalEvents() {
 
   // Récupère le bouton "modifier" créé dynamiquement par setupAdminMode()
   const editBtn = document.querySelector(".edit-projects-btn");
+  
+  // Si le bouton existe, on branche l'événement pour ouvrir la modale
   if (editBtn) {
     editBtn.addEventListener("click", openModal); // Ouvre la modale au clic sur le bouton "modifier"
   }
@@ -464,27 +470,115 @@ function renderModalGallery(works) {
 }
 
 
+// ================================================================================================
+// 7. SUPPRESSION D'UN TRAVAIL (API DELETE + MISE À JOUR DU DOM)
+// ================================================================================================
+
+// Envoie une requête DELETE authentifiée à l'API pour supprimer un projet par son id
+async function deleteWork(workId) {
+
+  // Récupère le token de l'administrateur dans sessionStorage
+  const token = sessionStorage.getItem("token");
+
+  // Sécurité : bloque l'appel si aucun token n'est présent
+  if (!token) {
+    throw new Error("Utilisateur non authentifié.");
+  }
+
+  // Appelle l'endpoint de suppression avec l'id du projet et le Bearer/porteur du token
+  // Utilisation de await pour attendre la réponse du serveur avant de continuer
+  // La méthode fetch() retourne une promesse qui se résout en un objet Response
+  const response = await fetch(`${API_WORKS_URL}/${workId}`, {
+  method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`, // Ajoute le token d'authentification dans l'en-tête Authorization
+    },
+  });
+
+  // Lève une erreur si la requête a échoué côté serveur
+  if (!response.ok) {
+    throw new Error(`Échec de la suppression (statut ${response.status})`);
+  }
+}
+
+// Dès que l'API confirme la suppression, on met à jour l'interface utilisateur sans recharger la page
+// Retire le projet supprimé du tableau en mémoire, de la modale et de la galerie principale
+function removeWorkFromUI(workId) {
+  // Convertit l'id en chaîne pour comparer proprement avec les attributs data-id
+  const targetId = String(workId);
+
+  // Met à jour la liste des travaux en mémoire pour garder l'état synchronisé
+  allWorks = allWorks.filter((work) => String(work.id) !== targetId); // !== inégalité stricte
+
+  // Supprime la miniature correspondante dans la grille de la modale
+  // Utilise le sélecteur CSS pour trouver l'élément avec l'attribut data-id correspondant
+  // Le ? permet d'éviter une erreur si modalGalleryGrid est null ou undefined
+  const modalItem = modalGalleryGrid?.querySelector(`.modal-gallery-item[data-id="${targetId}"]`);
+  modalItem?.remove(); // Suprime l'élément du DOM si trouvé
+
+  // Supprime la carte <figure> correspondante dans la galerie principale de la page
+  const galleryFigure = document.querySelector(`.gallery figure[data-id="${targetId}"]`);
+  galleryFigure?.remove();
+}
+
+// Branche l'écoute de clic sur les boutons de suppression de la modale
+function setupDeleteWorkEvent() {
+  if (!modalGalleryGrid) return;
+
+  // Écoute sur la grille entière plutôt que sur chaque bouton individuel
+  // Cela permet de gérer les éléments ajoutés dynamiquement sans avoir à réassigner des écouteurs sur chaque bouton
+  modalGalleryGrid.addEventListener("click", async (event) => {
+    // Vérifie si le clic provient d'un bouton de suppression (ou de son icône interne) avec closest()
+    const deleteBtn = event.target.closest(".modal-delete-btn");
+    if (!deleteBtn) return; // Ignore les clics qui ne sont pas sur un bouton de suppression
+
+    // Récupère la carte parente et l'identifiant du projet stocké dans data-id
+    const galleryItem = deleteBtn.closest(".modal-gallery-item"); // Trouve l'élément parent qui contient l'attribut data-id 
+    const workId = galleryItem?.dataset.id; // Récupère l'id du projet à supprimer depuis l'attribut data-id de la carte
+    if (!workId) return; // Ignore si aucun id n'est trouvé (sécurité)
+
+    try {
+      // Désactive temporairement le bouton pendant l'appel réseau pour éviter les doubles clics
+      // Le bouton est désactivé pour signaler à l'utilisateur que l'action est en cours
+      deleteBtn.disabled = true; 
+
+      // 1. Demande la suppression à l'API et attend la confirmation
+      await deleteWork(workId);
+
+      // 2. Retire immédiatement l'élément de la modale et de la galerie principale sans recharger
+      removeWorkFromUI(workId);
+
+      console.log(`Projet avec id ${workId} supprimé avec succès.`);
+
+    } catch (error) {
+      console.error("Erreur lors de la suppression du projet :", error); // Affiche l'erreur dans la console pour le développeur
+      alert("Impossible de supprimer ce projet pour le moment."); // Affiche un message d'erreur à l'utilisateur
+      deleteBtn.disabled = false; // Réactive le bouton si la suppression a échoué pour permettre une nouvelle tentative
+    }
+  });
+}
+
 
 // ================================================================================================
-// 7. INITIALISATION AU CHARGEMENT
+// 8. INITIALISATION AU CHARGEMENT
 // ================================================================================================
 
 // Déclare une fonction asynchrone principale pour orchestrer le démarrage de la page dans le bon ordre
 async function init() {
+
   // Attend que les travaux soient récupérés et affichés depuis l'API avant de continuer
   await getWorks();
-
   // Attend que les catégories soient récupérées et que les boutons de filtre soient créés dans le DOM
   await getCategories();
-
   // Active le mode édition si un token est présent (les filtres existent déjà dans le DOM et peuvent être masqués proprement)
   setupAdminMode();
-
   // Branche les événements de la modale d'administration (ouverture, fermeture et navigation entre les vues)
   setupModalEvents();
+  // Branche les événements de suppression de travaux dans la modale
+  setupDeleteWorkEvent();
+
 }
 
-// Exécute la fonction d'initialisation au chargement du script
 init();
 
 
