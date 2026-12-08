@@ -1,22 +1,14 @@
 
 // =============================================================================================
-// 1. CONSTANTES / VARIABLES GLOBALES
+// 1. RÉCUPÉRATION DES DONNÉES (FETCH / API)
 // =============================================================================================
 
 // Adresse de l'API qui renvoie la liste des TRAVAUX 
 const API_WORKS_URL = "http://localhost:5678/api/works";
 
-// Adresse de l'API qui renvoie la liste des CATEGORIES de travaux
-const API_CATEGORIES_URL = "http://localhost:5678/api/categories";
-
 // Garde en mémoire la liste complète des travaux récupérés au chargement
 // pour pouvoir filtrer sans refaire un appel API à chaque clic
 let allWorks = [];
-
-
-// =============================================================================================
-// 2. RÉCUPÉRATION DES DONNÉES (FETCH / API)
-// =============================================================================================
 
 // Récupère tous les travaux depuis le back-end
 // Fonction asynchrone
@@ -42,6 +34,9 @@ async function getWorks() {
     console.error("Erreur dans getWorks() :", error);
   }
 }
+
+// Adresse de l'API qui renvoie la liste des CATEGORIES de travaux
+const API_CATEGORIES_URL = "http://localhost:5678/api/categories";
 
 // Récupère toutes les catégories depuis le back-end
 // Fonction asynchrone
@@ -69,7 +64,7 @@ async function getCategories() {
 
 
 // ================================================================================================
-// 3. AFFICHAGE DANS LE DOM
+// 2. AFFICHAGE DANS LE DOM
 // ================================================================================================
 
 // Fonction chargée de créer et d'ajouter les éléments HTML pour chaque --------- TRAVAIL --------- dans la galerie
@@ -168,7 +163,7 @@ function displayFilters(categories) {
 
 
 // =================================================================================================
-// 4. FILTRAGE AU CLIC DES FILTRES
+// 3. FILTRAGE AU CLIC DES FILTRES
 // =================================================================================================
 
 // Fonction qui ajoute les événements "click" sur les boutons de filtre
@@ -215,7 +210,7 @@ function setupFilterEvents() {
 
 
 // ================================================================================================
-// 5. TOKEN D'AUTHENTIFICATION
+// 4. TOKEN D'AUTHENTIFICATION
 // ================================================================================================
 
 // Déclare la fonction qui vérifie si un administrateur est connecté et active le mode édition
@@ -335,7 +330,7 @@ function setupAdminMode() {
 }
 
 // ================================================================================================
-// 6. MODALE D'ADMINISTRATION (OUVERTURE, FERMETURE ET NAVIGATION ENTRE LES VUES)
+// 5. MODALE D'ADMINISTRATION (OUVERTURE, FERMETURE ET NAVIGATION ENTRE LES VUES)
 // ================================================================================================
 
 // Sélectionne les éléments de la MODALE présents une seule fois dans le HTML
@@ -471,7 +466,7 @@ function renderModalGallery(works) {
 
 
 // ================================================================================================
-// 7. SUPPRESSION D'UN TRAVAIL (API DELETE + MISE À JOUR DU DOM)
+// 6. SUPPRESSION D'UN TRAVAIL (API DELETE + MISE À JOUR DU DOM)
 // ================================================================================================
 
 // Envoie une requête DELETE authentifiée à l'API pour supprimer un projet par son id
@@ -489,10 +484,10 @@ async function deleteWork(workId) {
   // Utilisation de await pour attendre la réponse du serveur avant de continuer
   // La méthode fetch() retourne une promesse qui se résout en un objet Response
   const response = await fetch(`${API_WORKS_URL}/${workId}`, {
-  method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${token}`, // Ajoute le token d'authentification dans l'en-tête Authorization
-    },
+    method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`, // Ajoute le token d'authentification dans l'en-tête Authorization
+      },
   });
 
   // Lève une erreur si la requête a échoué côté serveur
@@ -560,7 +555,7 @@ function setupDeleteWorkEvent() {
 
 
 // ================================================================================================
-// 8. INITIALISATION AU CHARGEMENT
+// 7. INITIALISATION AU CHARGEMENT
 // ================================================================================================
 
 // Déclare une fonction asynchrone principale pour orchestrer le démarrage de la page dans le bon ordre
