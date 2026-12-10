@@ -57,6 +57,9 @@ async function getCategories() {
      // Affiche les boutons de filtre au-dessus de la galerie
     displayFilters(categories);
 
+    // Remplit le <select> du formulaire d'ajout de projet dans la modale
+    populateCategorySelect(categories);
+
   } catch (error) {
     console.error("Erreur dans getCategories() :", error);
   }
@@ -555,7 +558,250 @@ function setupDeleteWorkEvent() {
 
 
 // ================================================================================================
-// 7. INITIALISATION AU CHARGEMENT
+// 7. AJOUT D'UN NOUVEAU TRAVAIL (FORMULAIRE, PREVIEW, VALIDATION ET API POST)
+// ================================================================================================
+
+// Sélectionne les éléments du formulaire d'ajout de projet dans la modale
+const addWorkForm = document.querySelector(".modal-add-form");
+const uploadBox = document.querySelector(".upload-box");
+const photoInput = document.querySelector("#photo-input");
+const photoTitleInput = document.querySelector("#photo-title");
+const photoCategorySelect = document.querySelector("#photo-category");
+const submitPhotoBtn = document.querySelector(".btn-submit-photo");
+const formErrorMessage = document.querySelector(".form-error-message");
+
+// Variable pour stocker l'élément <img> de prévisualisation de l'image uploadée
+// Initialisé à null pour indiquer qu'aucune image n'est encore sélectionnée
+let photoPreviewImg = null;
+
+// Remplit dynamiquement le <select id="photo-category"> à partir des catégories de l'API
+function populateCategorySelect(categories) {
+  // Vérifie que l'élément select existe avant de continuer
+  if (!photoCategorySelect) return;
+
+  // Vide le select avant de le remplir pour éviter les doublons
+  // On ajoute une option vide par défaut pour forcer l'utilisateur à faire un choix
+  // L'attribut "disabled" empêche la sélection de cette option, et "selected" la rend visible par défaut
+  photoCategorySelect.innerHTML = '<option value="" disabled selected></option>';
+
+  // Parcourt chaque catégorie et crée une option correspondante dans le select
+  categories.forEach((category) => {
+    const option = document.createElement("option");
+    option.value = category.id;
+    option.textContent = category.name;
+    photoCategorySelect.appendChild(option);
+  });
+}
+
+// Affiche ou masque un message d'erreur dans le formulaire
+// Si le message est vide, le message d'erreur est masqué
+// Si un message est fourni, il est affiché dans l'élément prévu à cet effet
+function setFormError(message = "") {
+  if (!formErrorMessage) return;
+  // Met à jour le texte du message d'erreur
+  formErrorMessage.textContent = message;
+  // Masque le message d'erreur si le message est vide, sinon l'affiche
+  formErrorMessage.hidden = !message;
+}
+
+// Affiche ou masque les éléments par défaut de la zone d'upload (.upload-box)
+function toggleUploadDefaults(shouldHide) {
+  // Vérifie que l'élément uploadBox existe avant de continuer
+  if (!uploadBox) return;
+
+  // Sélectionne les éléments à masquer ou afficher dans la zone d'upload
+  const placeholderIcon = uploadBox.querySelector(".upload-placeholder-icon");
+  const uploadLabel = uploadBox.querySelector(".upload-label");
+  const uploadHint = uploadBox.querySelector(".upload-hint");
+
+  // Masque ou affiche les éléments selon le paramètre shouldHide
+  if (placeholderIcon) placeholderIcon.hidden = shouldHide;
+  if (uploadLabel) uploadLabel.hidden = shouldHide;
+  if (uploadHint) uploadHint.hidden = shouldHide;
+}
+
+// Met à jour l'aperçu de l'image sélectionnée dans .upload-box
+function updateImagePreview(file) {
+  // Vérifie que l'élément uploadBox existe avant de continuer
+  if (!uploadBox) return;
+
+  // Si aucun fichier n'est sélectionné, on supprime l'aperçu et on réaffiche les éléments par défaut
+  if (!file) {
+    photoPreviewImg?.remove();
+    photoPreviewImg = null;
+    toggleUploadDefaults(false);
+    return;
+  }
+
+  // Si l'élément <img> de prévisualisation n'existe pas encore, on le crée
+  if (!photoPreviewImg) {
+    photoPreviewImg = document.createElement("img");
+    photoPreviewImg.classList.add("upload-preview");
+    uploadBox.appendChild(photoPreviewImg);
+  }
+
+  // Crée une URL temporaire pour afficher l'image sélectionnée sans l'envoyer au serveur
+  // URL.createObjectURL() crée un objet URL qui peut être utilisé comme source pour l'image
+  photoPreviewImg.src = URL.createObjectURL(file);
+  photoPreviewImg.alt = file.name;
+
+  // Masque les éléments par défaut de la zone d'upload pour ne montrer que l'aperçu
+  toggleUploadDefaults(true);
+}
+
+// Vérifie si tous les champs du formulaire sont valides et met à jour le bouton "Valider"
+function updateSubmitButtonState() {
+  // Vérifie que le bouton de soumission existe avant de continuer
+  if (!submitPhotoBtn) return;
+
+  // Vérifie si un fichier est sélectionné, si le titre n'est pas vide et si une catégorie est choisie
+  const hasFile = Boolean(photoInput?.files?.[0]); // Vérifie si un fichier est sélectionné
+  const hasTitle = Boolean(photoTitleInput?.value.trim()); // Vérifie si le titre n'est pas vide après suppression des espaces
+  const hasCategory = Boolean(photoCategorySelect?.value); // Vérifie si une catégorie est sélectionnée
+
+  // Active le bouton de soumission uniquement si tous les champs sont valides
+  // Avec ! on inverse la logique pour désactiver le bouton si une condition n'est pas remplie
+  // Le bouton est désactivé si l'un des champs est manquant
+  submitPhotoBtn.disabled = !(hasFile && hasTitle && hasCategory); 
+}
+
+// Écoute la sélection d'une image et déclenche la preview
+function setupImagePreview() {
+  // Vérifie que l'élément input existe avant de continuer
+  if (!photoInput) return;
+
+  // Ajoute un écouteur d'événement "change" sur l'input de type file
+  photoInput.addEventListener("change", () => {
+    // Récupère le premier fichier sélectionné par l'utilisateur (s'il y en a un)
+    const file = photoInput.files?.[0]; // Le ? permet d'éviter une erreur si files est null ou undefined
+
+    // Si aucun fichier n'est sélectionné, on réinitialise l'aperçu et l'état du bouton de soumission
+    if (!file) {
+      updateImagePreview(null); // Supprime l'aperçu si aucun fichier n'est sélectionné
+      updateSubmitButtonState(); // Met à jour l'état du bouton de soumission en fonction des champs du formulaire
+      return; // On quitte la fonction si aucun fichier n'est sélectionné
+    }
+
+    // Vérifie le type et la taille du fichier sélectionné
+    const validTypes = ["image/jpeg", "image/png"]; // Types acceptés pour les images JPG et PNG
+    const maxSizeBytes = 4 * 1024 * 1024; // 4 Mo en octets et en bytes (1 Mo = 1024 * 1024 bytes)
+
+    // Si le type du fichier n'est pas dans la liste des types valides, on affiche un message d'erreur
+    if (!validTypes.includes(file.type)) { // inclues() vérifie si le type du fichier est dans le tableau validTypes
+      setFormError("Format accepté : JPG ou PNG uniquement.");
+      photoInput.value = ""; // Réinitialise l'input pour forcer l'utilisateur à choisir un fichier valide
+      updateImagePreview(null); // Supprime l'aperçu si le fichier est invalide
+      updateSubmitButtonState(); // Met à jour l'état du bouton de soumission en fonction des champs du formulaire
+      return; // On quitte la fonction si le type du fichier est invalide
+    }
+
+    // Si la taille du fichier dépasse la limite maximale, on affiche un message d'erreur
+    if (file.size > maxSizeBytes) { // Si la taille du fichier est supérieure à 4 Mo, on affiche un message d'erreur
+      setFormError("L'image ne doit pas dépasser 4 Mo.");
+      photoInput.value = ""; // Réinitialise l'input pour forcer l'utilisateur à choisir un fichier valide
+      updateImagePreview(null); // Supprime l'aperçu si le fichier est trop volumineux
+      updateSubmitButtonState(); // Met à jour l'état du bouton de soumission en fonction des champs du formulaire
+      return; // On quitte la fonction si le fichier est trop volumineux
+    }
+
+    // Si le fichier est valide
+    setFormError(""); // Supprime tout message d'erreur précédent
+    updateImagePreview(file); // Affiche l'aperçu de l'image sélectionnée
+    updateSubmitButtonState(); // Met à jour l'état du bouton de soumission en fonction des champs du formulaire
+  });
+}
+
+// Envoie le FormData en POST vers l'API et retourne le projet créé
+async function createWork(formData) {
+
+  // Récupère le token d'authentification depuis sessionStorage pour l'inclure dans l'en-tête Authorization
+  const token = sessionStorage.getItem("token");
+
+  // Sécurité : si aucun token n'est présent, on lève une erreur pour éviter un appel non autorisé
+  if (!token) {
+    throw new Error("Utilisateur non authentifié.");
+  }
+
+  // Envoie la requête POST à l'API avec le FormData et le token d'authentification
+  const response = await fetch(API_WORKS_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`, // Ajoute le token d'authentification dans l'en-tête Authorization pour valider la requête
+    },
+    body: formData, // Le FormData contient l'image, le titre et la catégorie du projet à créer
+  });
+
+  // Vérifie si la réponse de l'API est OK (statut 200-299) ; sinon, on lève une erreur pour signaler un problème côté serveur
+  if (!response.ok) {
+    throw new Error(`Erreur lors de l'envoi du projet (statut ${response.status})`);
+  }
+
+  // Retourne la réponse de l'API convertie en JSON, qui contient les détails du projet créé
+  return await response.json();
+}
+
+// Gère la validation dynamique et la soumission du formulaire d'ajout
+function setupAddWorkForm() {
+  // Vérifie que le formulaire existe avant de continuer
+  if (!addWorkForm) return;
+
+  // Écoute les changements dans le champ titre pour supprimer le message d'erreur et mettre à jour l'état du bouton
+  photoTitleInput?.addEventListener("input", () => {
+    setFormError(""); // Supprime le message d'erreur si l'utilisateur modifie le titre
+    updateSubmitButtonState(); // Met à jour l'état du bouton de soumission
+  });
+
+  // Écoute les changements dans le select catégorie pour supprimer le message d'erreur et mettre à jour l'état du bouton
+  photoCategorySelect?.addEventListener("change", () => {
+    setFormError(""); // Supprime le message d'erreur si l'utilisateur change la catégorie
+    updateSubmitButtonState(); // Met à jour l'état du bouton de soumission
+  });
+
+  // Écoute la soumission du formulaire pour envoyer les données à l'API
+  // L'événement "submit" est déclenché lorsque l'utilisateur clique sur le bouton de soumission ou appuie sur Entrée
+  addWorkForm.addEventListener("submit", async (event) => {
+    event.preventDefault(); // Empêche le rechargement de la page lors de la soumission du formulaire
+    setFormError(""); // Supprime tout message d'erreur précédent avant de valider les champs
+
+    // Récupère les valeurs des champs du formulaire : le fichier image, le titre et l'ID de la catégorie
+    const file = photoInput?.files?.[0]; // Récupère le premier fichier sélectionné
+    const title = photoTitleInput?.value.trim(); // Récupère le titre saisi par l'utilisateur et supprime les espaces superflus
+    const categoryId = photoCategorySelect?.value; // Récupère l'ID de la catégorie sélectionnée dans le select
+
+    // Vérifie que tous les champs sont remplis avant d'envoyer la requête à l'API
+    if (!file || !title || !categoryId) {
+      setFormError("Veuillez sélectionner une image, saisir un titre et choisir une catégorie.");
+      return;
+    }
+
+    // Crée un objet FormData pour envoyer les données du formulaire
+    // FormData est nécessaire pour envoyer des fichiers binaires (comme les images) via fetch()
+    const formData = new FormData();
+    formData.append("image", file); // Ajoute le fichier image au FormData avec la clé "image"
+    formData.append("title", title); // Ajoute le titre au FormData avec la clé "title"
+    formData.append("category", categoryId); // Ajoute l'ID de la catégorie au FormData avec la clé "category"
+
+    // try ... catch permet de gérer les erreurs lors de l'appel réseau à l'API
+    // Désactive le bouton de soumission pour éviter les doubles clics pendant l'appel réseau
+    try {
+      if (submitPhotoBtn) submitPhotoBtn.disabled = true; // Désactive le bouton pour signaler que l'action est en cours
+
+      // Appelle la fonction createWork pour envoyer le FormData à l'API et attendre la réponse
+      const createdWork = await createWork(formData);
+      console.log("Réponse de l'API (nouveau projet) :", createdWork);
+      // L'actualisation directe de la galerie et de la modale sans recharger sera vue juste après
+
+    } catch (error) {
+      console.error("Erreur lors de l'ajout du projet :", error);
+      setFormError("Impossible d'ajouter le projet pour le moment.");
+      updateSubmitButtonState();
+    }
+  });
+}
+
+
+// ================================================================================================
+// 8. INITIALISATION AU CHARGEMENT
 // ================================================================================================
 
 // Déclare une fonction asynchrone principale pour orchestrer le démarrage de la page dans le bon ordre
@@ -571,6 +817,9 @@ async function init() {
   setupModalEvents();
   // Branche les événements de suppression de travaux dans la modale
   setupDeleteWorkEvent();
+  // Branche les événements de prévisualisation d'image et de validation du formulaire d'ajout de la modale 
+  setupImagePreview();
+  setupAddWorkForm();
 
 }
 

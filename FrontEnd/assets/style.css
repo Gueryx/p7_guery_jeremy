@@ -188,9 +188,12 @@ footer nav ul {
 
 
 
-/************************************* CSS Ajouté  *************************************/
+/************************************************* CSS Ajouté  *******************************************************/
 
-/* Conteneur des boutons de filtre au-dessus de la galerie */
+/* ==========================================================================
+   CONTENEUR DES BOUTONS DE FILTRE AU-DESSUS DE LA GALERIE
+   ========================================================================== */
+
 .filters {
   display: flex;
   justify-content: center;
@@ -219,7 +222,10 @@ footer nav ul {
 }
 
 
-/****************************************** Liens du header */
+/* ==========================================================================
+   LIENS DU HEADER ET SECTION LOGIN
+   ========================================================================== */
+
 header a {
 	text-decoration: none;
 	color: inherit;
@@ -293,7 +299,10 @@ header a {
 }
 
 
-/******************************** Bandeau supérieur mode édition */
+/* ==========================================================================
+   BANDEAU SUPÉRIEUR MODE ÉDITION
+   ========================================================================== */
+
 .edit-banner {
 	background-color: #000000;
 	color: #FFFFFF;
@@ -499,6 +508,7 @@ header a {
 /* Bouton "Valider" gris lorsqu'il est désactivé */
 .btn-submit-photo {
 	background-color: #A7A7A7;
+	cursor: not-allowed; /* indique que le bouton n'est pas cliquable  */
 }
 
 /* Bouton "Valider" vert lorsqu'il est actif */
@@ -569,6 +579,28 @@ header a {
 	font-family: 'Work Sans', sans-serif;
 	font-size: 14px;
 	color: #3D3D3D;
+}
+
+
+/* ==========================================================================
+   PREVISUALISATION DE L'IMAGE UPLOADÉE
+   ========================================================================== */
+
+.upload-preview {
+	max-height: 170px; 
+	width: auto;
+	object-fit: contain;
+}
+
+
+/* ==========================================================================
+   MESSAGE D'ERREUR CÔTÉ CLIENT DANS LA MODALE FORMULAIRE D'AJOUT
+   ========================================================================== */
+
+.form-error-message {
+	text-align: center;
+	margin-bottom: 14px;
+	color: #B1663C;
 }
 
 /************************************* Fin *************************************/
