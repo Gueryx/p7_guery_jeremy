@@ -508,7 +508,7 @@ header a {
 /* Bouton "Valider" gris lorsqu'il est désactivé */
 .btn-submit-photo {
 	background-color: #A7A7A7;
-	cursor: not-allowed; /* indique que le bouton n'est pas cliquable  */
+	
 }
 
 /* Bouton "Valider" vert lorsqu'il est actif */
