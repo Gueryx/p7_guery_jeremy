@@ -598,9 +598,14 @@ header a {
    ========================================================================== */
 
 .form-error-message {
+	color: #B1663C;
+	font-size: 14px;
 	text-align: center;
 	margin-bottom: 14px;
-	color: #B1663C;
+}
+
+.btn-submit-photo:disabled {
+	cursor: not-allowed;
 }
 
 /************************************* Fin *************************************/

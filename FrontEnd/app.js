@@ -791,6 +791,16 @@ function setupAddWorkForm() {
       console.log("Réponse de l'API (nouveau projet) :", createdWork);
       // L'actualisation directe de la galerie et de la modale sans recharger sera vue juste après
 
+      // 1. Ajoute le nouveau projet dans allWorks, dans la galerie principale et dans la modale
+      // La fonction addWorkToUI gère l'ajout du projet dans le tableau en mémoire et dans le DOM
+      addWorkToUI(createdWork);
+
+      // 2. Vide les champs du formulaire et enlève l'aperçu de l'image
+      resetAddWorkForm();
+
+      // 3. Revient automatiquement sur la vue "Galerie photo" de la modale
+      showGalleryView();
+
     } catch (error) {
       console.error("Erreur lors de l'ajout du projet :", error);
       setFormError("Impossible d'ajouter le projet pour le moment.");
@@ -799,6 +809,82 @@ function setupAddWorkForm() {
   });
 }
 
+
+// --- Crée l'élément <figure> d'un projet pour la galerie principale 
+function createGalleryFigure(work) {
+  const figure = document.createElement("figure");
+  figure.dataset.id = work.id;
+
+  const img = document.createElement("img");
+  img.src = work.imageUrl;
+  img.alt = work.title;
+
+  const figcaption = document.createElement("figcaption");
+  figcaption.textContent = work.title;
+
+  figure.append(img, figcaption);
+  return figure;
+}
+
+// --- Crée la vignette d'un projet pour la grille de la modale (avec bouton supprimer)
+function createModalGalleryItem(work) {
+  const item = document.createElement("div");
+  item.classList.add("modal-gallery-item");
+  item.dataset.id = work.id;
+
+  const img = document.createElement("img");
+  img.src = work.imageUrl;
+  img.alt = work.title;
+
+  const deleteBtn = document.createElement("button");
+  deleteBtn.type = "button";
+  deleteBtn.classList.add("modal-delete-btn");
+  deleteBtn.setAttribute("aria-label", `Supprimer ${work.title}`);
+
+  const deleteIcon = document.createElement("img");
+  deleteIcon.src = DELETE_ICON_SRC;
+  deleteIcon.alt = "";
+  deleteIcon.classList.add("modal-delete-icon");
+
+  deleteBtn.appendChild(deleteIcon);
+  item.append(img, deleteBtn);
+  return item;
+}
+
+// --- Réinitialise les champs du formulaire d'ajout, l'aperçu et les messages/états associés
+function resetAddWorkForm() {
+  addWorkForm?.reset();
+  setFormError("");
+  updateImagePreview(null);
+  updateSubmitButtonState();
+}
+
+// --- Ajoute le nouveau projet dans allWorks, dans la galerie principale et dans la modale
+function addWorkToUI(newWork) {
+  if (!newWork) return;
+
+  // 1. Synchronise le tableau en mémoire
+  allWorks.push(newWork);
+
+  // 2. Ajoute la carte dans la galerie principale si le filtre actif le permet
+  const gallery = document.querySelector(".gallery");
+  const activeFilterBtn = document.querySelector(".filter-btn.active");
+  const activeCategoryId = activeFilterBtn?.dataset.categoryId ?? "all";
+  // Vérifie si le projet correspond au filtre actif ou si le filtre "Tous" est sélectionné
+  const shouldDisplayInGallery =
+    activeCategoryId === "all" || Number(activeCategoryId) === Number(newWork.categoryId);
+
+    // Ajoute la carte dans la galerie principale uniquement si elle correspond au filtre actif
+  if (gallery && shouldDisplayInGallery) {
+    gallery.appendChild(createGalleryFigure(newWork));
+  }
+
+  // 3. Ajoute la miniature dans la modale
+  if (modalGalleryGrid) {
+    // Ajoute la vignette du nouveau projet dans la grille de la modale
+    modalGalleryGrid.appendChild(createModalGalleryItem(newWork));
+  }
+}
 
 // ================================================================================================
 // 8. INITIALISATION AU CHARGEMENT
