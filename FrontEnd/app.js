@@ -615,9 +615,9 @@ function toggleUploadDefaults(shouldHide) {
   const uploadHint = uploadBox.querySelector(".upload-hint");
 
   // Masque ou affiche les éléments selon le paramètre shouldHide
-  if (placeholderIcon) placeholderIcon.hidden = shouldHide;
-  if (uploadLabel) uploadLabel.hidden = shouldHide;
-  if (uploadHint) uploadHint.hidden = shouldHide;
+  if (placeholderIcon) placeholderIcon.hidden = shouldHide; // Masque l'icône de l'upload si une image est sélectionnée
+  if (uploadLabel) uploadLabel.hidden = shouldHide; // Masque le label "Ajouter photo" si une image est sélectionnée
+  if (uploadHint) uploadHint.hidden = shouldHide; // Masque le texte d'aide si une image est sélectionnée
 }
 
 // Met à jour l'aperçu de l'image sélectionnée dans .upload-box
